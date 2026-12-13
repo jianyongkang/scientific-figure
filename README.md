@@ -1,16 +1,7 @@
-# Scientific Figure
+# Scientific Figure 2.0.0 — Yongkang
 
-A strict Python publication-figure Skill built around one physical output system:
+Python + Matplotlib figure system: evidence-first manuscript planning, a personal fixed physical style, 50 basic plots, 25 composite plots, 25 multi-panel evidence recipes, NC reference catalog, domain extensions and rendered QA. PNG 600 DPI, 85/170 mm width, ≤200 mm height; Arial or Times New Roman. Default author choices in `references/visual-standards.md`. No vector export and no silent font fallback.
 
-- exact 17 cm final width
-- maximum 20 cm height
-- Times New Roman
-- fixed role-based type sizes (10/9/8/7 pt)
-- same point size = same physical size across every panel
-- one or two panels per row by default
-- three panels per row only for simple, low-density plots
-- PDF + SVG + PNG output with editable vector text
+Install dependencies: `python -m pip install -r requirements.txt`. Install your own authorized Arial or Times New Roman. Do not redistribute fonts. Run `python -m scripts.doctor` to check runtime. List templates: `python -m scripts.render --list`. Render real JSON: `python -m scripts.render B01 --input data.json --output ./project --name Fig_01`. Or import the registry and use real CSV/NumPy data in a Python script. See `references/api.md`. Example gallery uses explicitly synthetic data and substitute preview font; not ready-made research results. Inspect final figures visually, including 3D axes and legends. GitHub publication requires author approval.
 
-The workflow is claim-first: define the scientific conclusion and evidence roles before plotting, then render directly at final size and audit the final output.
-
-Use `scripts/figure_style.py` as the style/runtime contract instead of redefining figure size and font settings in every plotting script.
+Inspired by the architecture of [nature-skills/nature-figure](https://github.com/Yuan1z0825/nature-skills/tree/main/skills/nature-figure), independently implemented with the author's standards. See `references/maintenance.md` for provenance.

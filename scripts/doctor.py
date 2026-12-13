@@ -1,36 +1,13 @@
-#!/usr/bin/env python3
-"""Check runtime prerequisites for strict scientific figures."""
+"""Check dependencies and installed fonts without redistributing them."""
+import importlib
+from matplotlib import font_manager
+from .registry import CATALOG
 
-from __future__ import annotations
-
-import importlib.util
-import json
-import sys
-
-
-def main() -> int:
-    report = {"python": sys.version.split()[0]}
-    try:
-        import matplotlib
-        from matplotlib import font_manager
-
-        report["matplotlib"] = matplotlib.__version__
-        matches = [f.name for f in font_manager.fontManager.ttflist if f.name == "Times New Roman"]
-        report["times_new_roman"] = bool(matches)
-    except Exception as exc:
-        report["matplotlib_error"] = str(exc)
-        report["times_new_roman"] = False
-
-    report["pymupdf"] = importlib.util.find_spec("fitz") is not None
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-
-    if "matplotlib_error" in report:
-        return 2
-    if not report["times_new_roman"]:
-        print("ERROR: Times New Roman is not installed/visible to Matplotlib.", file=sys.stderr)
-        return 3
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+def main():
+    for n in ['matplotlib','numpy','scipy','PIL']:
+        m=importlib.import_module(n);print(n,getattr(m,'__version__','installed'))
+    for f in ['Arial','Times New Roman','Liberation Sans']:
+        try:font_manager.findfont(font_manager.FontProperties(family=f),fallback_to_default=False);print(f+': installed')
+        except ValueError:print(f+': unavailable; install an authorized copy or explicitly select an approved font')
+    print(f'{len(CATALOG)} templates registered')
+if __name__=='__main__':main()

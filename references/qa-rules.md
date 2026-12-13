@@ -1,28 +1,7 @@
-# QA rules
+# Quality gate
 
-A figure is not ready because the plotting code ran successfully. Audit the final render.
-
-## Blocking checks
-
-- width is exactly 17.0 cm within floating-point tolerance
-- height does not exceed 20.0 cm
-- Times New Roman is configured for ordinary text
-- all standard text uses the fixed role sizes: 10/9/8/7 pt as defined by the skill
-- no panel was scaled independently after plotting
-- no final export uses `bbox_inches="tight"`
-- no clipped titles, labels, legends, annotations, or panel letters
-- 3-column rows are used only for genuinely simple plots
-- source data and uncertainty definitions remain traceable
-
-## Final visual inspection
-
-Inspect each panel separately, then the assembled figure. Ask:
-
-- Are tick labels readable at 17 cm final width?
-- Does any text collide with data, error bars, or another text item?
-- Are comparable axes/units/uncertainty definitions consistent?
-- Is the important evidence more visually salient than baselines?
-- Would removing a panel leave the scientific claim unchanged?
-- Did any workaround make one panel use smaller text than the others?
-
-If the answer to the last question is yes, reflow the layout rather than accepting the figure.
+1. Check original data coverage, transforms, units, error/uncertainty definitions, series identities, plot and legend correspondence, sample sizes, scale and scientific interpretation.
+2. Check final physical width (8.5 or 17 cm), height ≤20 cm, PNG 600 DPI, no crop and integer pixels rounded to nominal width. Verify ordinary font family exists; author must approve substitute. Verify role-specific point size and weight.
+3. Run `scripts.quality.qa.inspect` after drawing. It checks role sizes, visible text bounds and text-text bounding box intersections, and comparable axes alignment when a group is declared. `export` tries to relocate overlapping legends (line/scatter/bar geometry) and reflows by increasing height on failures, within 20 cm; unresolved errors block strict export. Matplotlib constrained layout is a first-pass solver, not a guarantee. Do not reduce font size. For generic plots, adjust the layout, legend placement, label wording and annotation offsets in the actual plotting source and rerender.
+4. Review final PNG visually at normal publication size and magnified: data/text overlap, legend placement, actual color readability, line/marker distinction, error bars and annotations, axes/cbar scales, inset clarity, alignment and truncation. The automatic checks do not reliably detect all data-legend collisions, 3D projected text or arbitrary graphics, and do not establish scientific validity. Treat these as mandatory visual checks. For 3D plots explicitly inspect every projected tick and label. Preserve panel hierarchy.
+5. Do not label a figure final if problems remain. Return the PNG + source only; no routine reports/hashes. If a constraint cannot be met, state it concisely and identify the offending element. The sample gallery is synthetic, not production evidence.

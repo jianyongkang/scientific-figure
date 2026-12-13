@@ -1,41 +1,7 @@
 # Layout rules
 
-## Fixed physical canvas
+Build directly on fixed-width canvas, height ≤20 cm. Use physical margins; nominal inter-panel reservations 6 mm horizontal / 7 mm vertical, adjusted to actual tick labels, titles, notes and legends. Matplotlib constrained layout uses 3 mm horizontal and 3.5 mm vertical pad per axes side; it is a starting point, not a guarantee of exact gaps.
 
-- final width: exactly 17.0 cm
-- final height: > 0 and <= 20.0 cm
-- build directly at final size
-- final export must not crop the figure box with `bbox_inches="tight"`
+Use an evidence-driven mix of one large result plus smaller supporting panels, equal grids, unequal widths, shared-axis stacks, insets and nested GridSpec. No hard panel count limit; actual readable content determines rows/columns. Keep comparable panel edges, title baselines, labels and physical data areas aligned. Avoid aligning unlike colorbar/aspect-constrained panels by distorting their scale. Declare explicit alignment groups for comparable axes in the runtime. Make labels independent, use lowercase bold letters.
 
-## Panels per row
-
-Default: 1 or 2.
-
-Three panels per row are allowed only when every panel is simple. A simple panel normally satisfies all of the following:
-
-- <= 3 primary series/groups
-- <= 6 major x ticks and <= 6 major y ticks
-- short axis/tick labels
-- no long rotated categorical labels
-- no dense internal legend
-- <= 1 compact significance bracket/annotation stack
-- no per-point labels
-- no dense heatmap matrix labels
-- no complex image annotations
-- no need to shrink any fixed role font
-
-If any condition is violated, use <= 2 panels per row.
-
-Four or more panels per row are blocked by default. Use them only when the user explicitly requests a micro-panel layout and the final-size QA proves every label and tick is readable without changing the fixed font sizes.
-
-## Reflow priority
-
-When a layout is crowded, fix it in this order:
-
-1. reduce columns per row;
-2. increase height while staying <= 20 cm;
-3. shorten/wrap labels;
-4. use a shared legend or direct labels;
-5. move explanatory prose to the caption.
-
-Never shrink local type to rescue a crowded layout.
+Reflow priority: move/shorten/wrap labels and legends, increase reserved margins or physical height, choose fewer columns, split evidence to supplementary only if scientifically appropriate. Do not shrink type, crop canvas or omit data. Inset must have an identifiable source region and not cover another important observation/legend. Axes with shared quantity should use consistent limits; prediction parity uses equal x/y range and scale. For dense categories/labels, choose horizontal bars or a taller plot. Make sure the final 600 DPI output, not just the notebook display, is readable.

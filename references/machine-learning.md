@@ -1,0 +1,3 @@
+# ML route
+
+Use real held-out predictions and explicit split/seed/cohort; distinguish train, validation and test. B20/C10/M03 parity and residuals; M05 ablation; M06 feature correlation; B40–44/M07–M08 for interpretation/embedding; M09–M12 robustness and uncertainty; M24 efficiency. Don't claim transferability from in-domain validation. Compare matched targets on same axes/units. Report predictive metrics correctly; calibrate uncertainty using actual intervals. Do not invent SHAP or use dimensionality reduction clusters as proof of a mechanism. `scripts/domains/ml.py` provides numerical helpers.

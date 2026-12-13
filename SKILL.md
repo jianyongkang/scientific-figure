@@ -1,118 +1,47 @@
 ---
 name: scientific-figure
 description: >-
-  Create, revise, audit, and export publication-grade scientific figures in Python/Matplotlib under a strict physical-layout contract with exact 17 cm final width, height no more than 20 cm, Times New Roman typography, fixed role-based point sizes, readable panel density, editable vector text, and deterministic QA. Use for paper figures, manuscript plots, multi-panel scientific figures, data visualization for publication, Nature-style figure planning, figure redesign, SVG/PDF/PNG export, and figure readability/consistency checks. Do not use for Illustrator-first redraws, interactive dashboards, photo editing, or non-scientific illustration.
+  Plan, create, revise and validate scientific manuscript data figures with Python and Matplotlib, including paper-wide visual narratives, single and multi-panel plots, 100 reusable basic/composite/evidence templates, battery and multiphysics visualization, statistical uncertainty, model evaluation, NC-inspired figure references, and final-size PNG export. Use for 科研绘图、论文配图、科学数据可视化、组合图、图形重绘、Python绘图, or improving an existing publication figure. Do not use for editable vector schematics, AI illustration, photo editing, or interactive dashboards; use a separate scientific illustration workflow for those tasks.
 ---
 
-# Scientific Figure
+# Scientific Figure V2 — Yongkang
 
-Build publication figures as scientific arguments under one fixed physical-size system. Use Python only for drawing, previewing, exporting, and visual QA.
+## Route the task
 
-## Non-negotiable output contract
+Read [manifest.yaml](manifest.yaml), [references/visual-standards.md](references/visual-standards.md), and [references/figure-contract.md](references/figure-contract.md). Load only the matching optional reference and Python module. Use Python + Matplotlib; no R or image generation for data plots. Preserve the author's explicit request and the scientific meaning of the source. Do not request an already-known decision again.
 
-Apply these rules to every figure unless the user explicitly overrides a rule in the current request:
-
-- Use Python + Matplotlib for all figure drawing and exports.
-- Set final figure width to exactly **17.0 cm**.
-- Keep final figure height **<= 20.0 cm**.
-- Use **Times New Roman** for all ordinary text. Never bundle or redistribute font files.
-- Use one fixed point-size system:
-  - panel label `A/B/C`: **10 pt bold**
-  - figure-level title, only when explicitly needed: **10 pt**
-  - panel title: **9 pt**
-  - axis label: **8 pt**
-  - tick labels: **7 pt**
-  - legend: **7 pt**
-  - ordinary annotation/statistical text: **7 pt**
-- Never shrink one panel, one axis, or one text group to make it fit. A given point size must have the same physical size everywhere in the final PDF/SVG.
-- Do not use `bbox_inches="tight"` for final export because it changes the physical output box. Fix layout on the 17 cm canvas instead.
-- Keep SVG text editable (`svg.fonttype = none`) and PDF text as TrueType (`pdf.fonttype = 42`).
-
-Use [scripts/figure_style.py](scripts/figure_style.py) instead of recreating these constants in each plotting script.
+Priority: author's explicit requirements > target journal's binding rules > the personal defaults > NC reference aesthetics. Never override scientific/data integrity. If an author asks for output contrary to the journal, clearly identify the consequence; do not claim submission compliance. Author-directed deviations from this skill must be explicit in the task and in the reproducible script.
 
 ## Workflow
 
-### 1. Establish the scientific contract
+1. Inspect the actual manuscript, source data, definitions and any existing plot scripts. Establish the Results-level question and one principal claim per figure as a planning default. Map panels to distinct evidence roles, not just different metrics. For a full manuscript, separate main-text decisive evidence from supplementary extension/controls. Consult [references/scientific-narrative.md](references/scientific-narrative.md).
+2. Select an evidence structure and a chart type. Load [references/figure-catalog.md](references/figure-catalog.md) for the 50 basic, 25 composite and 25 multi-panel templates. Select by scientific purpose; invent a new combination when necessary. If a new reference helps, consult [references/nc-reference-library.md](references/nc-reference-library.md), verify the original figure/legend/DOI, and adopt its design principle, never its data or colors. Simple tasks go straight to drawing; plan complex figures; offer alternative designs when their scientific/visual trade-off matters. No unnecessary confirmations.
+3. Prepare real inputs and a manuscript-wide color/marker registry. Retain original data; all transformations, filters, uncertainty calculations, interpolation and fitting must be reproducible in the Python source. Do not silently exclude observations, fill missing measurements, beautify via smoothing, invent error bars or claim significance without support. Use [references/data-and-statistics.md](references/data-and-statistics.md). `scripts/demo_data.py` is exclusively for synthetic examples, never production.
+4. Draw directly at 8.5 cm or 17 cm width, height at most 20 cm. Use the strict fonts and point sizes from [references/visual-standards.md](references/visual-standards.md). Use the runtime instead of redefining style: `scripts.core.style.Theme`, `scripts.registry.render`, or custom Matplotlib axes. Load [references/layout-rules.md](references/layout-rules.md) for composite plots. Adjust physical spacing, wrap labels, move legends, reflow panels or increase height; never reduce typography to fit. Use one font family and explicit method colors across the manuscript. Arial by default, Times New Roman optionally; never silently fall back.
+5. Run the rendered collision/size/role preflight and correct issues before delivery. See [references/qa-rules.md](references/qa-rules.md). Inspect the final actual PNG at final size and zoom into panels. Automatic bounding-box checks are not a substitute for seeing the render or verifying statistical meaning. Repair layout rather than data. If a collision cannot be fixed within the constraints, report the remaining problem; do not label an unchecked figure final.
+6. Export only PNG at 600 DPI, with no tight cropping; provide reproducible Python in a separate directory (`Figures/Fig_01.png`, `Scripts/Fig_01.py`; supplementary `Fig_S1`). Retain references to original data without duplicating them, unless requested. No unnecessary audit logs, hashes, PDF/SVG, or extra deliverables. Explicitly set figure width when inserting into Word/PPT; do not resize after insertion. Do not update GitHub until author authorizes the specific update.
 
-Before writing plotting code, write a compact working contract:
+## Quick runtime
 
-```text
-Core conclusion:
-Results-level question:
-Figure archetype:
-Panel map:
-  A:
-  B:
-Evidence hierarchy:
-Statistics/uncertainty:
-Source data:
-Reviewer risk:
+From the skill directory (or add it to `sys.path` in a project script):
+
+```python
+from scripts.core.style import Theme
+from scripts.registry import render
+from scripts.quality.qa import export
+
+# x and y come from real source data; never from demo_data.
+theme = Theme(font='Arial', colors={'Ours': '#0C6F77', 'Baseline': '#C9821A'})
+fig = render('B01', {'x': x, 'y': y, 'xlabel': 'Cycle number', 'ylabel': 'SOH (%)'}, theme, width=8.5, height=7.5)
+export(fig, 'Figures/Fig_01.png')
 ```
 
-Use one figure = one major claim as the default. Each panel must add a distinct inferential step. If removing a panel does not weaken or qualify the claim, merge it, move it, or remove it.
+For JSON data and reproducible source delivery: `python -m scripts.render B01 --input real_data.json --output project --name Fig_01`. See [references/api.md](references/api.md) for schema and examples, including custom multi-panel and independent legend settings.
 
-Read [references/figure-contract.md](references/figure-contract.md) for panel roles and evidence-chain patterns.
+## Domain routes and maintenance
 
-### 2. Choose panel density from readability, not convenience
-
-Default to **one or two panels per row**.
-
-Allow **three panels per row only when every panel is simple**. Treat a panel as simple only when it has short labels, few ticks, no dense internal legend, no dense significance brackets, no heatmap-like text density, no long categorical names, and no crowded multi-series geometry.
-
-Block 3+ panels per row when any panel is a dense scatter, heatmap, multi-group line plot, long-label bar chart, complex image + annotation panel, or otherwise requires reduced type to remain legible.
-
-Never reduce the fixed font sizes to justify more columns. Reflow to two columns or one column instead.
-
-Use [scripts/figure_style.py](scripts/figure_style.py) `recommend_columns()` when the layout is generated programmatically. See [references/layout-rules.md](references/layout-rules.md) for the complexity gate.
-
-### 3. Build directly at final physical size
-
-Create the canvas using `create_pub_figure(height_cm=...)`. Do not create an oversized figure and later scale it down.
-
-Use a white background unless the scientific image itself requires a dark image plate. Prefer restrained color families and preserve the same condition/method color across panels.
-
-Remove top and right spines by default. Keep legends frameless. Prefer direct labels or one shared legend when repeated legends waste panel area.
-
-### 4. Preserve one typography system
-
-Use the role constants from `figure_style.py`; do not pass arbitrary `fontsize` values throughout plotting code.
-
-If text does not fit:
-
-1. shorten or wrap wording;
-2. reposition the text or legend;
-3. change panel arrangement;
-4. increase figure height while staying <= 20 cm;
-5. move explanatory prose into the caption.
-
-Do **not** solve crowding by shrinking a local font below its role size.
-
-### 5. Render, audit, and revise
-
-Before final delivery:
-
-1. run `python scripts/doctor.py` once per environment;
-2. run the plotting script at the final 17 cm width;
-3. call `validate_figure(fig)` before export;
-4. export with `export_pub_figure(fig, output_base)`;
-5. run `python scripts/audit_pdf_text.py figure.pdf --strict` when PyMuPDF is available;
-6. inspect the final PDF/PNG panel by panel at final physical size.
-
-Fix any detected clipping, mixed font family, local font-size drift, unreadable 3-column layout, or text smaller than the fixed role contract.
-
-Read [references/qa-rules.md](references/qa-rules.md) for the delivery gate.
-
-## Figure design defaults
-
-- Prefer one hero panel plus subordinate evidence when scientific importance is unequal.
-- Use consistent axes and uncertainty definitions for panels that invite direct comparison.
-- Avoid rainbow colormaps and red/green as the only differentiator.
-- Keep statistical definitions (`n`, center, spread, test, correction) traceable.
-- Do not silently drop observations, variables, replicates, or categories to simplify a plot.
-- Preserve source-data traceability for every quantitative panel.
-
-## Deliverables
-
-Return the plotting source plus final **PDF + SVG + PNG** when the user asks for rendered outputs. Keep the PDF/SVG as authoritative publication outputs; PNG is the preview.
-
-For a reusable starter, adapt [scripts/example_figure.py](scripts/example_figure.py). Do not copy the example's scientific content into real work.
+- Battery/fast charge/SOH/impedance: [references/battery.md](references/battery.md).
+- Thermal/flow/multiphysics: [references/multiphysics.md](references/multiphysics.md).
+- Machine learning: [references/machine-learning.md](references/machine-learning.md).
+- Existing image-only revision: preserve source; do not invent quantitative data; approximate digitization only on author request and clearly distinguish approximation. Prefer replotting from data/source script. For editable diagrams use a separate vector workflow.
+- New templates: implement actual reusable code and an explicit synthetic example, add catalog input schema and appropriate source references; run tests and visual QA. Author approves GitHub publication. See [references/maintenance.md](references/maintenance.md).

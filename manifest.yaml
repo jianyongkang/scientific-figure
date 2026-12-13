@@ -1,0 +1,17 @@
+version: 2.0.0
+backend: python-matplotlib
+always_load:
+  - references/visual-standards.md
+  - references/figure-contract.md
+routes:
+  basic: [references/figure-catalog.md, scripts/basic/plots.py]
+  composite: [references/figure-catalog.md, references/layout-rules.md, scripts/composite/plots.py]
+  multipanel: [references/scientific-narrative.md, references/layout-rules.md, scripts/multipanel/plots.py]
+  reference_search: [references/nc-reference-library.md]
+  data: [references/data-and-statistics.md]
+  battery: [references/battery.md]
+  multiphysics: [references/multiphysics.md]
+  ml: [references/machine-learning.md]
+  implementation: [references/api.md, scripts/core/style.py, scripts/registry.py]
+  qa: [references/qa-rules.md, scripts/quality/qa.py]
+  extension: [references/maintenance.md]
